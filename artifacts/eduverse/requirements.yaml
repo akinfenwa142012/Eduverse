@@ -1,0 +1,28 @@
+packages:
+  "framer-motion": "For engaging, gamified animations and page transitions"
+  "canvas-confetti": "For celebratory effects on lesson and quest completions"
+  "@types/canvas-confetti": "Type definitions for canvas-confetti"
+  "date-fns": "For formatting dates nicely"
+  "lucide-react": "For beautiful UI icons"
+  "recharts": "For displaying progress and streak charts"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility function to efficiently merge Tailwind CSS classes"
+
+images:
+  - path: "artifacts/eduverse/public/images/hero-bg.png"
+    description: "Vibrant, abstract 3D gamified background with floating low-poly school supplies, books, pencils, and stars in bright purple, teal, and orange colors."
+    aspect_ratio: "16:9"
+  - path: "artifacts/eduverse/public/images/avatar-default.png"
+    description: "Cute, modern 3D rendered character avatar for a student, wearing a colorful hoodie, smiling, isolated on a solid bright yellow background."
+    aspect_ratio: "1:1"
+  - path: "artifacts/eduverse/public/images/empty-state.png"
+    description: "A cute 3D illustration of an open empty notebook with a magnifying glass hovering over it, soft pastel colors, conveying 'no items found'."
+    aspect_ratio: "1:1"
+  - path: "artifacts/eduverse/public/images/trophy.png"
+    description: "A shiny, magical gold trophy with glowing stars around it, 3D icon style, colorful and exciting."
+    aspect_ratio: "1:1"
+
+notes:
+  - Global fetch interceptor used to inject X-User-Id header as required.
+  - Orval React Query hooks are used directly from @workspace/api-client-react.
+  - Word document export implemented purely in frontend via Blob.

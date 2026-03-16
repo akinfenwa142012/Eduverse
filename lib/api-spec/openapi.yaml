@@ -1,22 +1,43 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: EduVerse Educational Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: subjects
+    description: Subject operations
+  - name: lessons
+    description: Lesson operations
+  - name: users
+    description: User operations
+  - name: progress
+    description: Progress tracking
+  - name: streaks
+    description: Streak operations
+  - name: leaderboard
+    description: Leaderboard operations
+  - name: friends
+    description: Friend operations
+  - name: challenges
+    description: Challenge operations
+  - name: notes
+    description: Note-taking operations
+  - name: quests
+    description: Quest operations
+  - name: tests
+    description: Tests and exams
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +45,499 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /subjects:
+    get:
+      operationId: getSubjects
+      tags: [subjects]
+      summary: Get all subjects
+      responses:
+        "200":
+          description: List of subjects
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Subject"
+
+  /subjects/{subjectId}:
+    get:
+      operationId: getSubject
+      tags: [subjects]
+      summary: Get a subject by ID
+      parameters:
+        - name: subjectId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Subject details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subject"
+
+  /subjects/{subjectId}/lessons:
+    get:
+      operationId: getLessonsBySubject
+      tags: [lessons]
+      summary: Get lessons for a subject
+      parameters:
+        - name: subjectId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of lessons
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Lesson"
+
+  /lessons/{lessonId}:
+    get:
+      operationId: getLesson
+      tags: [lessons]
+      summary: Get a lesson by ID
+      parameters:
+        - name: lessonId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Lesson details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LessonDetail"
+
+  /users/me:
+    get:
+      operationId: getCurrentUser
+      tags: [users]
+      summary: Get current user profile
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+    patch:
+      operationId: updateCurrentUser
+      tags: [users]
+      summary: Update current user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserRequest"
+      responses:
+        "200":
+          description: Updated user profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
+  /users/login:
+    post:
+      operationId: loginUser
+      tags: [users]
+      summary: Login or register a user (demo login)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Logged in user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
+  /users/leaderboard:
+    get:
+      operationId: getLeaderboard
+      tags: [leaderboard]
+      summary: Get global leaderboard
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: Leaderboard
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LeaderboardEntry"
+
+  /users/{userId}:
+    get:
+      operationId: getUserById
+      tags: [users]
+      summary: Get user profile by ID
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
+  /friends:
+    get:
+      operationId: getFriends
+      tags: [friends]
+      summary: Get friends list
+      responses:
+        "200":
+          description: Friends list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserProfile"
+
+  /friends/requests:
+    get:
+      operationId: getFriendRequests
+      tags: [friends]
+      summary: Get pending friend requests
+      responses:
+        "200":
+          description: Pending requests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FriendRequest"
+
+  /friends/add:
+    post:
+      operationId: sendFriendRequest
+      tags: [friends]
+      summary: Send a friend request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FriendRequestCreate"
+      responses:
+        "200":
+          description: Request sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FriendRequest"
+
+  /friends/accept/{requestId}:
+    post:
+      operationId: acceptFriendRequest
+      tags: [friends]
+      summary: Accept a friend request
+      parameters:
+        - name: requestId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessMessage"
+
+  /progress:
+    get:
+      operationId: getProgress
+      tags: [progress]
+      summary: Get user progress across subjects
+      responses:
+        "200":
+          description: Progress data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SubjectProgress"
+
+  /progress/lesson/{lessonId}:
+    post:
+      operationId: markLessonComplete
+      tags: [progress]
+      summary: Mark a lesson as complete
+      parameters:
+        - name: lessonId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Progress updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessMessage"
+
+  /streaks:
+    get:
+      operationId: getStreak
+      tags: [streaks]
+      summary: Get user streak data
+      responses:
+        "200":
+          description: Streak data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StreakData"
+
+  /streaks/checkin:
+    post:
+      operationId: checkinStreak
+      tags: [streaks]
+      summary: Daily check-in to maintain streak
+      responses:
+        "200":
+          description: Streak updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StreakData"
+
+  /challenges:
+    get:
+      operationId: getChallenges
+      tags: [challenges]
+      summary: Get available challenges
+      responses:
+        "200":
+          description: List of challenges
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Challenge"
+    post:
+      operationId: createChallenge
+      tags: [challenges]
+      summary: Create a new challenge
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChallengeCreate"
+      responses:
+        "201":
+          description: Challenge created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Challenge"
+
+  /challenges/{challengeId}/join:
+    post:
+      operationId: joinChallenge
+      tags: [challenges]
+      summary: Join a challenge
+      parameters:
+        - name: challengeId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Joined
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessMessage"
+
+  /quests:
+    get:
+      operationId: getQuests
+      tags: [quests]
+      summary: Get active quests for user
+      responses:
+        "200":
+          description: List of quests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Quest"
+
+  /notes:
+    get:
+      operationId: getNotes
+      tags: [notes]
+      summary: Get all user notes
+      responses:
+        "200":
+          description: List of notes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Note"
+    post:
+      operationId: createNote
+      tags: [notes]
+      summary: Create a new note
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NoteCreate"
+      responses:
+        "201":
+          description: Note created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Note"
+
+  /notes/{noteId}:
+    get:
+      operationId: getNote
+      tags: [notes]
+      summary: Get a note by ID
+      parameters:
+        - name: noteId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Note
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Note"
+    patch:
+      operationId: updateNote
+      tags: [notes]
+      summary: Update a note
+      parameters:
+        - name: noteId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NoteUpdate"
+      responses:
+        "200":
+          description: Updated note
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Note"
+    delete:
+      operationId: deleteNote
+      tags: [notes]
+      summary: Delete a note
+      parameters:
+        - name: noteId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessMessage"
+
+  /tests/{lessonId}:
+    get:
+      operationId: getTest
+      tags: [tests]
+      summary: Get a test for a lesson
+      parameters:
+        - name: lessonId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Test questions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Test"
+
+  /tests/{lessonId}/submit:
+    post:
+      operationId: submitTest
+      tags: [tests]
+      summary: Submit test answers
+      parameters:
+        - name: lessonId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TestSubmission"
+      responses:
+        "200":
+          description: Test results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestResult"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +548,521 @@ components:
       required:
         - status
 
+    Subject:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        icon:
+          type: string
+        color:
+          type: string
+        category:
+          type: string
+        lessonCount:
+          type: integer
+      required:
+        - id
+        - name
+        - description
+        - icon
+        - color
+        - category
+        - lessonCount
+
+    Lesson:
+      type: object
+      properties:
+        id:
+          type: integer
+        subjectId:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        difficulty:
+          type: string
+          enum: [beginner, intermediate, advanced]
+        duration:
+          type: integer
+        order:
+          type: integer
+        type:
+          type: string
+          enum: [lesson, diy, exam]
+        completed:
+          type: boolean
+      required:
+        - id
+        - subjectId
+        - title
+        - description
+        - difficulty
+        - duration
+        - order
+        - type
+        - completed
+
+    LessonDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+        subjectId:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        content:
+          type: string
+        difficulty:
+          type: string
+          enum: [beginner, intermediate, advanced]
+        duration:
+          type: integer
+        order:
+          type: integer
+        type:
+          type: string
+          enum: [lesson, diy, exam]
+        completed:
+          type: boolean
+        xpReward:
+          type: integer
+        keyPoints:
+          type: array
+          items:
+            type: string
+      required:
+        - id
+        - subjectId
+        - title
+        - description
+        - content
+        - difficulty
+        - duration
+        - order
+        - type
+        - completed
+        - xpReward
+        - keyPoints
+
+    UserProfile:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        displayName:
+          type: string
+        avatar:
+          type: string
+        xp:
+          type: integer
+        level:
+          type: integer
+        rank:
+          type: integer
+        streakDays:
+          type: integer
+        friendsCount:
+          type: integer
+        completedLessons:
+          type: integer
+        joinedAt:
+          type: string
+      required:
+        - id
+        - username
+        - displayName
+        - xp
+        - level
+        - streakDays
+        - friendsCount
+        - completedLessons
+        - joinedAt
+
+    UpdateUserRequest:
+      type: object
+      properties:
+        displayName:
+          type: string
+        avatar:
+          type: string
+
+    LoginRequest:
+      type: object
+      properties:
+        username:
+          type: string
+        displayName:
+          type: string
+      required:
+        - username
+
+    LeaderboardEntry:
+      type: object
+      properties:
+        rank:
+          type: integer
+        userId:
+          type: integer
+        username:
+          type: string
+        displayName:
+          type: string
+        avatar:
+          type: string
+        xp:
+          type: integer
+        level:
+          type: integer
+        streakDays:
+          type: integer
+      required:
+        - rank
+        - userId
+        - username
+        - displayName
+        - xp
+        - level
+        - streakDays
+
+    FriendRequest:
+      type: object
+      properties:
+        id:
+          type: integer
+        fromUserId:
+          type: integer
+        toUserId:
+          type: integer
+        fromUser:
+          $ref: "#/components/schemas/UserProfile"
+        status:
+          type: string
+          enum: [pending, accepted, rejected]
+        createdAt:
+          type: string
+      required:
+        - id
+        - fromUserId
+        - toUserId
+        - status
+        - createdAt
+
+    FriendRequestCreate:
+      type: object
+      properties:
+        toUsername:
+          type: string
+      required:
+        - toUsername
+
+    SubjectProgress:
+      type: object
+      properties:
+        subjectId:
+          type: integer
+        subjectName:
+          type: string
+        completedLessons:
+          type: integer
+        totalLessons:
+          type: integer
+        percentComplete:
+          type: number
+        xpEarned:
+          type: integer
+      required:
+        - subjectId
+        - subjectName
+        - completedLessons
+        - totalLessons
+        - percentComplete
+        - xpEarned
+
+    StreakData:
+      type: object
+      properties:
+        currentStreak:
+          type: integer
+        longestStreak:
+          type: integer
+        lastCheckin:
+          type: string
+        checkinToday:
+          type: boolean
+        totalDays:
+          type: integer
+      required:
+        - currentStreak
+        - longestStreak
+        - checkinToday
+        - totalDays
+
+    Challenge:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        subjectId:
+          type: integer
+        subjectName:
+          type: string
+        difficulty:
+          type: string
+          enum: [easy, medium, hard]
+        xpReward:
+          type: integer
+        deadline:
+          type: string
+        participantCount:
+          type: integer
+        joined:
+          type: boolean
+        createdBy:
+          type: string
+        type:
+          type: string
+          enum: [solo, multiplayer]
+      required:
+        - id
+        - title
+        - description
+        - xpReward
+        - participantCount
+        - joined
+        - type
+
+    ChallengeCreate:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        subjectId:
+          type: integer
+        difficulty:
+          type: string
+          enum: [easy, medium, hard]
+        xpReward:
+          type: integer
+        deadline:
+          type: string
+        type:
+          type: string
+          enum: [solo, multiplayer]
+      required:
+        - title
+        - description
+        - xpReward
+        - type
+
+    Quest:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        xpReward:
+          type: integer
+        progress:
+          type: integer
+        goal:
+          type: integer
+        completed:
+          type: boolean
+        type:
+          type: string
+          enum: [daily, weekly, special]
+        icon:
+          type: string
+      required:
+        - id
+        - title
+        - description
+        - xpReward
+        - progress
+        - goal
+        - completed
+        - type
+
+    Note:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        subjectId:
+          type: integer
+        lessonId:
+          type: integer
+        title:
+          type: string
+        content:
+          type: string
+        subjectName:
+          type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - userId
+        - title
+        - content
+        - createdAt
+        - updatedAt
+
+    NoteCreate:
+      type: object
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+        subjectId:
+          type: integer
+        lessonId:
+          type: integer
+      required:
+        - title
+        - content
+
+    NoteUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+
+    Test:
+      type: object
+      properties:
+        id:
+          type: integer
+        lessonId:
+          type: integer
+        title:
+          type: string
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Question"
+        timeLimit:
+          type: integer
+      required:
+        - id
+        - lessonId
+        - title
+        - questions
+
+    Question:
+      type: object
+      properties:
+        id:
+          type: integer
+        text:
+          type: string
+        options:
+          type: array
+          items:
+            type: string
+        type:
+          type: string
+          enum: [multiple_choice, true_false, short_answer]
+      required:
+        - id
+        - text
+        - type
+
+    TestSubmission:
+      type: object
+      properties:
+        answers:
+          type: array
+          items:
+            $ref: "#/components/schemas/Answer"
+      required:
+        - answers
+
+    Answer:
+      type: object
+      properties:
+        questionId:
+          type: integer
+        answer:
+          type: string
+      required:
+        - questionId
+        - answer
+
+    TestResult:
+      type: object
+      properties:
+        score:
+          type: integer
+        total:
+          type: integer
+        percentage:
+          type: number
+        xpEarned:
+          type: integer
+        passed:
+          type: boolean
+        feedback:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuestionFeedback"
+      required:
+        - score
+        - total
+        - percentage
+        - xpEarned
+        - passed
+        - feedback
+
+    QuestionFeedback:
+      type: object
+      properties:
+        questionId:
+          type: integer
+        correct:
+          type: boolean
+        correctAnswer:
+          type: string
+        explanation:
+          type: string
+      required:
+        - questionId
+        - correct
+
+    SuccessMessage:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required:
+        - success
+        - message
