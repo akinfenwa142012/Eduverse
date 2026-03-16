@@ -10,6 +10,10 @@ export interface UserProfile {
   id: number;
   username: string;
   displayName: string;
+  email?: string;
+  phone?: string;
+  age?: number;
+  gradeYear?: string;
   avatar?: string;
   xp: number;
   level: number;

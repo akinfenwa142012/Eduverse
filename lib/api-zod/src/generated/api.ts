@@ -96,6 +96,10 @@ export const GetCurrentUserResponse = zod.object({
   id: zod.number(),
   username: zod.string(),
   displayName: zod.string(),
+  email: zod.string().optional(),
+  phone: zod.string().optional(),
+  age: zod.number().optional(),
+  gradeYear: zod.string().optional(),
   avatar: zod.string().optional(),
   xp: zod.number(),
   level: zod.number(),
@@ -118,6 +122,10 @@ export const UpdateCurrentUserResponse = zod.object({
   id: zod.number(),
   username: zod.string(),
   displayName: zod.string(),
+  email: zod.string().optional(),
+  phone: zod.string().optional(),
+  age: zod.number().optional(),
+  gradeYear: zod.string().optional(),
   avatar: zod.string().optional(),
   xp: zod.number(),
   level: zod.number(),
@@ -129,17 +137,22 @@ export const UpdateCurrentUserResponse = zod.object({
 });
 
 /**
- * @summary Login or register a user (demo login)
+ * @summary Sign in with email or phone number
  */
 export const LoginUserBody = zod.object({
-  username: zod.string(),
-  displayName: zod.string().optional(),
+  contact: zod
+    .string()
+    .describe("Email address or phone number used to sign in"),
 });
 
 export const LoginUserResponse = zod.object({
   id: zod.number(),
   username: zod.string(),
   displayName: zod.string(),
+  email: zod.string().optional(),
+  phone: zod.string().optional(),
+  age: zod.number().optional(),
+  gradeYear: zod.string().optional(),
   avatar: zod.string().optional(),
   xp: zod.number(),
   level: zod.number(),
@@ -148,6 +161,19 @@ export const LoginUserResponse = zod.object({
   friendsCount: zod.number(),
   completedLessons: zod.number(),
   joinedAt: zod.string(),
+});
+
+/**
+ * @summary Create a new account with nickname, email or phone, and age
+ */
+export const registerUserBodyAgeMin = 11;
+export const registerUserBodyAgeMax = 16;
+
+export const RegisterUserBody = zod.object({
+  nickname: zod.string().describe("The user's chosen nickname \/ display name"),
+  contact: zod.string().describe("Email address or phone number"),
+  contactType: zod.enum(["email", "phone"]),
+  age: zod.number().min(registerUserBodyAgeMin).max(registerUserBodyAgeMax),
 });
 
 /**
@@ -182,6 +208,10 @@ export const GetUserByIdResponse = zod.object({
   id: zod.number(),
   username: zod.string(),
   displayName: zod.string(),
+  email: zod.string().optional(),
+  phone: zod.string().optional(),
+  age: zod.number().optional(),
+  gradeYear: zod.string().optional(),
   avatar: zod.string().optional(),
   xp: zod.number(),
   level: zod.number(),
@@ -199,6 +229,10 @@ export const GetFriendsResponseItem = zod.object({
   id: zod.number(),
   username: zod.string(),
   displayName: zod.string(),
+  email: zod.string().optional(),
+  phone: zod.string().optional(),
+  age: zod.number().optional(),
+  gradeYear: zod.string().optional(),
   avatar: zod.string().optional(),
   xp: zod.number(),
   level: zod.number(),
@@ -222,6 +256,10 @@ export const GetFriendRequestsResponseItem = zod.object({
       id: zod.number(),
       username: zod.string(),
       displayName: zod.string(),
+      email: zod.string().optional(),
+      phone: zod.string().optional(),
+      age: zod.number().optional(),
+      gradeYear: zod.string().optional(),
       avatar: zod.string().optional(),
       xp: zod.number(),
       level: zod.number(),
@@ -255,6 +293,10 @@ export const SendFriendRequestResponse = zod.object({
       id: zod.number(),
       username: zod.string(),
       displayName: zod.string(),
+      email: zod.string().optional(),
+      phone: zod.string().optional(),
+      age: zod.number().optional(),
+      gradeYear: zod.string().optional(),
       avatar: zod.string().optional(),
       xp: zod.number(),
       level: zod.number(),

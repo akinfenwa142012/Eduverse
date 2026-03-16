@@ -154,7 +154,7 @@ paths:
     post:
       operationId: loginUser
       tags: [users]
-      summary: Login or register a user (demo login)
+      summary: Sign in with email or phone number
       requestBody:
         required: true
         content:
@@ -168,6 +168,37 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UserProfile"
+        "404":
+          description: Account not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessMessage"
+
+  /users/register:
+    post:
+      operationId: registerUser
+      tags: [users]
+      summary: Create a new account with nickname, email or phone, and age
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "201":
+          description: Account created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+        "409":
+          description: Email or phone already in use
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessMessage"
 
   /users/leaderboard:
     get:
@@ -662,6 +693,14 @@ components:
           type: string
         displayName:
           type: string
+        email:
+          type: string
+        phone:
+          type: string
+        age:
+          type: integer
+        gradeYear:
+          type: string
         avatar:
           type: string
         xp:
@@ -700,12 +739,33 @@ components:
     LoginRequest:
       type: object
       properties:
-        username:
+        contact:
           type: string
-        displayName:
-          type: string
+          description: Email address or phone number used to sign in
       required:
-        - username
+        - contact
+
+    RegisterRequest:
+      type: object
+      properties:
+        nickname:
+          type: string
+          description: The user's chosen nickname / display name
+        contact:
+          type: string
+          description: Email address or phone number
+        contactType:
+          type: string
+          enum: [email, phone]
+        age:
+          type: integer
+          minimum: 11
+          maximum: 16
+      required:
+        - nickname
+        - contact
+        - contactType
+        - age
 
     LeaderboardEntry:
       type: object

@@ -31,6 +31,7 @@ import type {
   NoteCreate,
   NoteUpdate,
   Quest,
+  RegisterRequest,
   StreakData,
   Subject,
   SubjectProgress,
@@ -624,7 +625,7 @@ export const useUpdateCurrentUser = <
 };
 
 /**
- * @summary Login or register a user (demo login)
+ * @summary Sign in with email or phone number
  */
 export const getLoginUserUrl = () => {
   return `/api/users/login`;
@@ -643,7 +644,7 @@ export const loginUser = async (
 };
 
 export const getLoginUserMutationOptions = <
-  TError = ErrorType<unknown>,
+  TError = ErrorType<SuccessMessage>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -684,13 +685,13 @@ export type LoginUserMutationResult = NonNullable<
   Awaited<ReturnType<typeof loginUser>>
 >;
 export type LoginUserMutationBody = BodyType<LoginRequest>;
-export type LoginUserMutationError = ErrorType<unknown>;
+export type LoginUserMutationError = ErrorType<SuccessMessage>;
 
 /**
- * @summary Login or register a user (demo login)
+ * @summary Sign in with email or phone number
  */
 export const useLoginUser = <
-  TError = ErrorType<unknown>,
+  TError = ErrorType<SuccessMessage>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -707,6 +708,92 @@ export const useLoginUser = <
   TContext
 > => {
   return useMutation(getLoginUserMutationOptions(options));
+};
+
+/**
+ * @summary Create a new account with nickname, email or phone, and age
+ */
+export const getRegisterUserUrl = () => {
+  return `/api/users/register`;
+};
+
+export const registerUser = async (
+  registerRequest: RegisterRequest,
+  options?: RequestInit,
+): Promise<UserProfile> => {
+  return customFetch<UserProfile>(getRegisterUserUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(registerRequest),
+  });
+};
+
+export const getRegisterUserMutationOptions = <
+  TError = ErrorType<SuccessMessage>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof registerUser>>,
+    TError,
+    { data: BodyType<RegisterRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof registerUser>>,
+  TError,
+  { data: BodyType<RegisterRequest> },
+  TContext
+> => {
+  const mutationKey = ["registerUser"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof registerUser>>,
+    { data: BodyType<RegisterRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return registerUser(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RegisterUserMutationResult = NonNullable<
+  Awaited<ReturnType<typeof registerUser>>
+>;
+export type RegisterUserMutationBody = BodyType<RegisterRequest>;
+export type RegisterUserMutationError = ErrorType<SuccessMessage>;
+
+/**
+ * @summary Create a new account with nickname, email or phone, and age
+ */
+export const useRegisterUser = <
+  TError = ErrorType<SuccessMessage>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof registerUser>>,
+    TError,
+    { data: BodyType<RegisterRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof registerUser>>,
+  TError,
+  { data: BodyType<RegisterRequest> },
+  TContext
+> => {
+  return useMutation(getRegisterUserMutationOptions(options));
 };
 
 /**

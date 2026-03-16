@@ -85,6 +85,10 @@ export interface UserProfile {
   id: number;
   username: string;
   displayName: string;
+  email?: string;
+  phone?: string;
+  age?: number;
+  gradeYear?: string;
   avatar?: string;
   xp: number;
   level: number;
@@ -101,8 +105,29 @@ export interface UpdateUserRequest {
 }
 
 export interface LoginRequest {
-  username: string;
-  displayName?: string;
+  /** Email address or phone number used to sign in */
+  contact: string;
+}
+
+export type RegisterRequestContactType =
+  (typeof RegisterRequestContactType)[keyof typeof RegisterRequestContactType];
+
+export const RegisterRequestContactType = {
+  email: "email",
+  phone: "phone",
+} as const;
+
+export interface RegisterRequest {
+  /** The user's chosen nickname / display name */
+  nickname: string;
+  /** Email address or phone number */
+  contact: string;
+  contactType: RegisterRequestContactType;
+  /**
+   * @minimum 11
+   * @maximum 16
+   */
+  age: number;
 }
 
 export interface LeaderboardEntry {

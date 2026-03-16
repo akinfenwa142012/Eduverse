@@ -7,6 +7,6 @@
  */
 
 export interface LoginRequest {
-  username: string;
-  displayName?: string;
+  /** Email address or phone number used to sign in */
+  contact: string;
 }

@@ -34,6 +34,8 @@ export * from "./question";
 export * from "./questionFeedback";
 export * from "./questionType";
 export * from "./questType";
+export * from "./registerRequest";
+export * from "./registerRequestContactType";
 export * from "./streakData";
 export * from "./subject";
 export * from "./subjectProgress";
