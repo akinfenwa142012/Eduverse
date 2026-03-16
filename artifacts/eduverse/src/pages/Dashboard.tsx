@@ -5,6 +5,7 @@ import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { Link } from "wouter";
 import { Flame, Star, Trophy, ArrowRight, Target, Clock, Zap } from "lucide-react";
 import { motion } from "framer-motion";
+import { cn } from "@/lib/utils";
 
 export function Dashboard() {
   const { user } = useAuth();

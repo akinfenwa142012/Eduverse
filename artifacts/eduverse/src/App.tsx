@@ -18,6 +18,7 @@ import { Leaderboard } from "./pages/Leaderboard";
 import { Friends } from "./pages/Friends";
 import { Challenges } from "./pages/Challenges";
 import { Quests } from "./pages/Quests";
+import { Profile } from "./pages/Profile";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -74,6 +75,9 @@ function Router() {
       </Route>
       <Route path="/quests">
         <ProtectedRoute component={Quests} />
+      </Route>
+      <Route path="/profile">
+        <ProtectedRoute component={Profile} />
       </Route>
       
       <Route component={NotFound} />
