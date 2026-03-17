@@ -5,15 +5,17 @@
 const originalFetch = window.fetch;
 
 window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
-  const userId = localStorage.getItem("eduverse_user_id") || "1";
-  
-  const newInit = { ...init };
-  newInit.headers = {
-    ...newInit.headers,
-    "X-User-Id": userId,
-  };
+  const userId = localStorage.getItem("eduverse_user_id");
 
-  return originalFetch(input, newInit);
+  // Use the Headers constructor to correctly handle all header types
+  // (plain objects, Headers instances, or arrays of tuples).
+  // Spreading a Headers instance with {...headers} silently drops all entries.
+  const headers = new Headers(init?.headers);
+  if (userId) {
+    headers.set("X-User-Id", userId);
+  }
+
+  return originalFetch(input, { ...init, headers });
 };
 
 export {};
